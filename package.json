@@ -1,0 +1,120 @@
+{
+  "name": "typephp-lang",
+  "displayName": "TypePHP (.tphp)",
+  "description": "Syntax highlighting, structural linting, and LSP autocompletion (including generics) for TypePHP (.tphp) files.",
+  "version": "0.1.2",
+  "publisher": "typephp",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/typephp/vscode"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "php",
+    "typephp",
+    "tphp",
+    "generics",
+    "lsp"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onLanguage:tphp",
+    "onCommand:typephp.restartServer"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "esbuild src/extension.js --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --minify",
+    "watch": "esbuild src/extension.js --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --watch",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package",
+    "install:local": "npm run package && code --install-extension typephp-lang-*.vsix --force && rm -f typephp-lang-*.vsix"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.24.0"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "tphp",
+        "aliases": [
+          "TypePHP",
+          "tphp"
+        ],
+        "extensions": [
+          ".tphp"
+        ],
+        "firstLine": "^#!.*\\btphp\\b",
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/tphp.svg",
+          "dark": "./icons/tphp.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tphp",
+        "scopeName": "text.html.tphp",
+        "path": "./syntaxes/tphp.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "typephp.restartServer",
+        "title": "TypePHP: Restart Language Server"
+      }
+    ],
+    "configuration": {
+      "title": "TypePHP",
+      "properties": {
+        "typephp.lsp.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable the TypePHP (.tphp) language server."
+        },
+        "typephp.lsp.phpPath": {
+          "type": "string",
+          "default": "php",
+          "description": "Path to the PHP 8.2+ executable used to run `tphp lsp`."
+        },
+        "typephp.lsp.tphpPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional explicit path to the `tphp` CLI script. When empty, searches `<workspace>/bin/tphp`, `<workspace>/vendor/bin/tphp`, `~/.local/bin/tphp`, and PATH."
+        },
+        "typephp.lsp.backendPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional explicit path to the upstream PHP LSP binary (e.g. `phpantom_lsp`). Passed via `--backend=...`."
+        },
+        "typephp.lsp.autoDownloadBackend": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically download `phpantom_lsp` into the user cache directory when not found locally."
+        },
+        "typephp.lsp.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Traces communication between VS Code and the TypePHP language server."
+        }
+      }
+    }
+  }
+}
