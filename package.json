@@ -3,11 +3,11 @@
   "displayName": "TypePHP (.tphp)",
   "description": "Syntax highlighting, structural linting, and LSP autocompletion (including generics) for TypePHP (.tphp) files.",
   "version": "0.1.2",
-  "publisher": "typephp",
+  "publisher": "ReymartCalicdan",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/typephp/vscode"
+    "url": "https://github.com/typephp-php/typephp-vscode"
   },
   "engines": {
     "vscode": "^1.85.0"
@@ -41,7 +41,7 @@
     "vscode-languageclient": "^9.0.1"
   },
   "devDependencies": {
-    "@vscode/vsce": "^3.2.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.24.0"
   },
   "contributes": {
