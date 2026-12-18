@@ -729,12 +729,14 @@
       ]
     },
     "tphp-typed-local": {
-      "name": "meta.typed-local.tphp",
-      "begin": "(?:^|(?<=[;{}]))\\s*(?!(?i:return|echo|print|throw|yield|static|global|case|default|clone|new|include|include_once|require|require_once|exit|die|break|continue|goto|if|else|elseif|while|do|for|foreach|switch|match|try|catch|finally|namespace|use|const|function|fn|class|interface|trait|enum|abstract|final|readonly|public|protected|private|var|declare|unset|isset|empty|eval|endif|endfor|endforeach|endwhile|endswitch|enddeclare|instanceof|extends|implements|and|or|xor|import|type)(?![a-zA-Z0-9_-]))(?=(?:\\?\\s*)?(?:\\([^;{}()=]*(?:[|&]|=>)[^;{}()=]*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)(?:\\s*\\[\\s*\\])*(?:\\s*[|&]\\s*(?:\\?\\s*)?(?:\\([^;{}()=]*(?:[|&]|=>)[^;{}()=]*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)(?:\\s*\\[\\s*\\])*)*\\s+\\$(?!this\\b)[a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*\\s*(?:=|;|,))",
-      "end": "(?=\\$[a-zA-Z_\\x80-\\xff])",
-      "patterns": [
-        { "include": "#tphp-type-expr" }
-      ]
+      "match": "(?:^|(?<=[;{}]))\\s*(?!(?i:return|echo|print|throw|yield|static|global|case|default|clone|new|include|include_once|require|require_once|exit|die|break|continue|goto|if|else|elseif|while|do|for|foreach|switch|match|try|catch|finally|namespace|use|const|function|fn|class|interface|trait|enum|abstract|final|readonly|public|protected|private|var|declare|unset|isset|empty|eval|endif|endfor|endforeach|endwhile|endswitch|enddeclare|instanceof|extends|implements|and|or|xor|import|type)(?![a-zA-Z0-9_-]))((?:\\?\\s*)?(?:\\([^;{}()=]*(?:[|&]|=>)[^;{}()=]*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)(?:\\s*\\[\\s*\\])*(?:\\s*[|&]\\s*(?:\\?\\s*)?(?:\\([^;{}()=]*(?:[|&]|=>)[^;{}()=]*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)(?:\\s*\\[\\s*\\])*)*)(?=\\s+\\$(?!this\\b)[a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*\\s*(?:=|;|,))",
+      "captures": {
+        "1": {
+          "patterns": [
+            { "include": "#tphp-type-expr" }
+          ]
+        }
+      }
     },
     "tphp-type-expr": {
       "patterns": [
