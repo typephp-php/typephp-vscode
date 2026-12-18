@@ -504,18 +504,37 @@
       ]
     },
     "tphp-builtin-generic-types": {
-      "name": "meta.type.arguments.builtin.tphp",
-      "begin": "(?<![a-zA-Z0-9_$-])\\b(non-empty-array-list|non-empty-array|non-empty-list|class-string-map|class-string|interface-string|trait-string|enum-string|int-mask-of|int-mask|key-of|value-of|array|list|iterable|int|float|Closure|callable|new|static)(<)(?!=|<|>)",
-      "beginCaptures": {
-        "1": { "name": "support.type.builtin.tphp" },
-        "2": { "name": "punctuation.definition.typeparameters.begin.tphp" }
-      },
-      "end": ">",
-      "endCaptures": {
-        "0": { "name": "punctuation.definition.typeparameters.end.tphp" }
-      },
       "patterns": [
-        { "include": "#tphp-template-param-body" }
+        {
+          "name": "meta.type.arguments.closure.tphp",
+          "begin": "(?<![a-zA-Z0-9_$-])\\b(Closure)(<)(?!=|<|>)",
+          "beginCaptures": {
+            "1": { "name": "entity.name.type.tphp" },
+            "2": { "name": "punctuation.definition.typeparameters.begin.tphp" }
+          },
+          "end": ">",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.typeparameters.end.tphp" }
+          },
+          "patterns": [
+            { "include": "#tphp-template-param-body" }
+          ]
+        },
+        {
+          "name": "meta.type.arguments.builtin.tphp",
+          "begin": "(?<![a-zA-Z0-9_$-])\\b(non-empty-array-list|non-empty-array|non-empty-list|class-string-map|class-string|interface-string|trait-string|enum-string|int-mask-of|int-mask|key-of|value-of|array|list|iterable|int|float|callable|new|static)(<)(?!=|<|>)",
+          "beginCaptures": {
+            "1": { "name": "keyword.other.type.php" },
+            "2": { "name": "punctuation.definition.typeparameters.begin.tphp" }
+          },
+          "end": ">",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.typeparameters.end.tphp" }
+          },
+          "patterns": [
+            { "include": "#tphp-template-param-body" }
+          ]
+        }
       ]
     },
     "tphp-closure-call-generics": {
@@ -643,16 +662,40 @@
       ]
     },
     "tphp-shape": {
-      "name": "meta.type.shape.tphp",
-      "begin": "(?<![a-zA-Z0-9_$-])\\b(non-empty-array|non-empty-list|array|list|object|stdClass)(\\{)",
-      "beginCaptures": {
-        "1": { "name": "support.type.builtin.tphp" },
-        "2": { "name": "punctuation.definition.shape.begin.tphp" }
-      },
-      "end": "\\}",
-      "endCaptures": {
-        "0": { "name": "punctuation.definition.shape.end.tphp" }
-      },
+      "patterns": [
+        {
+          "name": "meta.type.shape.tphp",
+          "begin": "(?<![a-zA-Z0-9_$-])\\b(non-empty-array|non-empty-list|array|list|object)(\\{)",
+          "beginCaptures": {
+            "1": { "name": "keyword.other.type.php" },
+            "2": { "name": "punctuation.definition.shape.begin.tphp" }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.shape.end.tphp" }
+          },
+          "patterns": [
+            { "include": "#tphp-shape-body" }
+          ]
+        },
+        {
+          "name": "meta.type.shape.class.tphp",
+          "begin": "(?<![a-zA-Z0-9_$-])\\b(stdClass)(\\{)",
+          "beginCaptures": {
+            "1": { "name": "entity.name.type.tphp" },
+            "2": { "name": "punctuation.definition.shape.begin.tphp" }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.shape.end.tphp" }
+          },
+          "patterns": [
+            { "include": "#tphp-shape-body" }
+          ]
+        }
+      ]
+    },
+    "tphp-shape-body": {
       "patterns": [
         {
           "name": "keyword.operator.spread.tphp",
@@ -676,18 +719,26 @@
     "tphp-builtin-refinements": {
       "patterns": [
         {
-          "name": "support.type.builtin.tphp",
+          "name": "keyword.other.type.php",
           "match": "(?<![a-zA-Z0-9_$-])\\b(positive-int|negative-int|non-positive-int|non-negative-int|non-zero-int|unsigned-int|int-mask-of|int-mask|non-empty-lowercase-string|non-empty-uppercase-string|non-empty-string|numeric-string|lowercase-string|uppercase-string|literal-string|truthy-string|non-falsy-string|class-string-map|class-string|interface-string|trait-string|enum-string|callable-string|positive-float|negative-float|non-positive-float|non-negative-float|non-zero-float|finite-float|non-empty-array-list|non-empty-array|non-empty-list|array-key|never-returns|never-return|no-return|pure-callable|static-pure-closure|static-closure|open-resource|closed-resource|key-of|value-of)\\b(?![a-zA-Z0-9_-])"
         },
         {
-          "name": "support.type.builtin.tphp",
+          "name": "keyword.other.type.php",
           "match": "(?<![a-zA-Z0-9_$-])\\b(list|scalar|number|numeric|truthy|falsy|falsey)(?=[<{])"
         }
       ]
     },
     "tphp-typed-local-scalar": {
-      "name": "support.type.builtin.tphp",
-      "match": "(?:^|(?<=[;{}]))\\s*\\b(int|integer|string|float|double|bool|boolean|array|list|iterable|object|mixed|callable|scalar|number|numeric|true|false|null|Closure)\\b(?=\\s+\\$[a-zA-Z_\\x80-\\xff])"
+      "patterns": [
+        {
+          "name": "keyword.other.type.php",
+          "match": "(?:^|(?<=[;{}]))\\s*\\b(int|integer|string|float|double|bool|boolean|array|list|iterable|object|mixed|callable|scalar|number|numeric|resource|true|false|null)\\b(?=\\s+\\$[a-zA-Z_\\x80-\\xff])"
+        },
+        {
+          "name": "entity.name.type.tphp",
+          "match": "(?:^|(?<=[;{}]))\\s*\\b(Closure)\\b(?=\\s+\\$[a-zA-Z_\\x80-\\xff])"
+        }
+      ]
     },
     "tphp-type-expr": {
       "patterns": [
@@ -729,11 +780,7 @@
         },
         {
           "name": "keyword.other.type.php",
-          "match": "\\b(int|string|float|bool|true|false|null|void|never|array|iterable|object|callable|mixed|self|static|parent)\\b"
-        },
-        {
-          "name": "support.type.builtin.tphp",
-          "match": "\\b(integer|double|boolean|list|scalar|number|numeric|resource|min|max|Closure)\\b"
+          "match": "\\b(int|integer|string|float|double|bool|boolean|true|false|null|void|never|array|list|iterable|object|callable|mixed|self|static|parent|scalar|number|numeric|resource|truthy|falsy|falsey|min|max)\\b"
         },
         {
           "name": "entity.name.type.tphp",
