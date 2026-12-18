@@ -218,9 +218,9 @@
         { "include": "#tphp-closure-generics" },
         { "include": "#tphp-arrow-callable-type" },
         { "include": "#tphp-shape" },
+        { "include": "#tphp-typed-local" },
         { "include": "#tphp-builtin-generic-types" },
         { "include": "#tphp-builtin-refinements" },
-        { "include": "#tphp-typed-local-scalar" },
         { "include": "#tphp-closure-call-generics" },
         { "include": "#tphp-member-call-generics" },
         { "include": "#tphp-nullsafe-call-generics" },
@@ -728,16 +728,12 @@
         }
       ]
     },
-    "tphp-typed-local-scalar": {
+    "tphp-typed-local": {
+      "name": "meta.typed-local.tphp",
+      "begin": "(?:^|(?<=[;{}]))\\s*(?!(?i:return|echo|print|throw|yield|static|global|case|default|clone|new|include|include_once|require|require_once|exit|die|break|continue|goto|if|else|elseif|while|do|for|foreach|switch|match|try|catch|finally|namespace|use|const|function|fn|class|interface|trait|enum|abstract|final|readonly|public|protected|private|var|declare|unset|isset|empty|eval|endif|endfor|endforeach|endwhile|endswitch|enddeclare|instanceof|extends|implements|and|or|xor|import|type)(?![a-zA-Z0-9_-]))(?=(?:\\?\\s*)?(?:\\([^;{}()=]*(?:[|&]|=>)[^;{}()=]*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)(?:\\s*\\[\\s*\\])*(?:\\s*[|&]\\s*(?:\\?\\s*)?(?:\\([^;{}()=]*(?:[|&]|=>)[^;{}()=]*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)(?:\\s*\\[\\s*\\])*)*\\s+\\$(?!this\\b)[a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*\\s*(?:=|;|,))",
+      "end": "(?=\\$[a-zA-Z_\\x80-\\xff])",
       "patterns": [
-        {
-          "name": "keyword.other.type.php",
-          "match": "(?:^|(?<=[;{}]))\\s*\\b(int|integer|string|float|double|bool|boolean|array|list|iterable|object|mixed|callable|scalar|number|numeric|resource|true|false|null)\\b(?=\\s+\\$[a-zA-Z_\\x80-\\xff])"
-        },
-        {
-          "name": "entity.name.type.tphp",
-          "match": "(?:^|(?<=[;{}]))\\s*\\b(Closure)\\b(?=\\s+\\$[a-zA-Z_\\x80-\\xff])"
-        }
+        { "include": "#tphp-type-expr" }
       ]
     },
     "tphp-type-expr": {
