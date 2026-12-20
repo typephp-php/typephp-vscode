@@ -70,6 +70,66 @@ function resolveServerCommand(workspaceRoot) {
   };
 }
 
+function toVscodeUri(raw) {
+  if (raw instanceof vscode.Uri) {
+    return raw;
+  }
+  if (typeof raw === 'string') {
+    return vscode.Uri.parse(raw);
+  }
+  if (raw && typeof raw === 'object' && typeof raw.external === 'string') {
+    return vscode.Uri.parse(raw.external);
+  }
+  if (raw && typeof raw === 'object' && typeof raw.path === 'string') {
+    return vscode.Uri.from(raw);
+  }
+  return raw;
+}
+
+function toVscodePosition(raw) {
+  if (raw instanceof vscode.Position) {
+    return raw;
+  }
+  if (raw && typeof raw.line === 'number' && typeof raw.character === 'number') {
+    return new vscode.Position(raw.line, raw.character);
+  }
+  return raw;
+}
+
+function toVscodeLocation(raw) {
+  if (!raw || raw instanceof vscode.Location) {
+    return raw;
+  }
+  const uri = toVscodeUri(raw.uri);
+  const start = raw.range && raw.range.start;
+  const end = raw.range && raw.range.end;
+  if (uri instanceof vscode.Uri && start && end) {
+    return new vscode.Location(
+      uri,
+      new vscode.Range(start.line, start.character, end.line, end.character)
+    );
+  }
+  return raw;
+}
+
+function hydrateCodeLens(lens) {
+  if (!lens || !lens.command || !lens.command.command) {
+    return lens;
+  }
+  if (
+    lens.command.command === 'editor.action.showReferences' &&
+    Array.isArray(lens.command.arguments) &&
+    lens.command.arguments.length >= 2
+  ) {
+    const [rawUri, rawPos, rawLocs] = lens.command.arguments;
+    const uri = toVscodeUri(rawUri);
+    const pos = toVscodePosition(rawPos);
+    const locs = Array.isArray(rawLocs) ? rawLocs.map(toVscodeLocation) : [];
+    lens.command.arguments = [uri, pos, locs];
+  }
+  return lens;
+}
+
 async function startClient() {
   const cfg = vscode.workspace.getConfiguration('typephp.lsp');
   if (!cfg.get('enabled', true)) {
@@ -102,6 +162,24 @@ async function startClient() {
     ],
     outputChannel,
     traceOutputChannel: outputChannel,
+    middleware: {
+      async provideCodeLenses(document, token, next) {
+        const lenses = await next(document, token);
+        if (!Array.isArray(lenses)) {
+          return lenses;
+        }
+        return lenses
+          .filter((lens) => lens && !(lens.command && !lens.command.command))
+          .map(hydrateCodeLens);
+      },
+      async resolveCodeLens(codeLens, token, next) {
+        const resolved = await next(codeLens, token);
+        if (!resolved || !resolved.command || !resolved.command.command) {
+          return undefined;
+        }
+        return hydrateCodeLens(resolved);
+      },
+    },
   };
 
   client = new LanguageClient(
