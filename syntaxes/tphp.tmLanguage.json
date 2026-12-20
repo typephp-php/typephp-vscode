@@ -387,6 +387,7 @@
         { "include": "#tphp-arrow-callable-type" },
         { "include": "#tphp-shape" },
         { "include": "#tphp-typed-local" },
+        { "include": "#tphp-new-generics" },
         { "include": "#tphp-builtin-generic-types" },
         { "include": "#tphp-builtin-refinements" },
         { "include": "#tphp-closure-call-generics" },
@@ -669,6 +670,33 @@
           "match": ","
         },
         { "include": "#tphp-type-expr" }
+      ]
+    },
+    "tphp-new-generics": {
+      "name": "meta.new.generics.tphp",
+      "begin": "(?<!->)(?<!::)\\b(new)\\s+(?!class\\b)([a-zA-Z_\\\\\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff]*)(<)(?!=|<|>)",
+      "beginCaptures": {
+        "1": { "name": "keyword.other.new.php" },
+        "2": {
+          "patterns": [
+            {
+              "name": "keyword.other.type.php",
+              "match": "(?i)^(self|static|parent)$"
+            },
+            {
+              "name": "entity.name.type.tphp",
+              "match": "[a-zA-Z_\\\\\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff]*"
+            }
+          ]
+        },
+        "3": { "name": "punctuation.definition.typeparameters.begin.tphp" }
+      },
+      "end": ">",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.typeparameters.end.tphp" }
+      },
+      "patterns": [
+        { "include": "#tphp-template-param-body" }
       ]
     },
     "tphp-builtin-generic-types": {
