@@ -383,6 +383,7 @@
         { "include": "#tphp-shorthand-generic-arrow" },
         { "include": "#tphp-function-declaration" },
         { "include": "#tphp-classlike-declaration" },
+        { "include": "#tphp-closure-declaration" },
         { "include": "#tphp-closure-generics" },
         { "include": "#tphp-arrow-callable-type" },
         { "include": "#tphp-shape" },
@@ -636,6 +637,60 @@
           "match": ":"
         },
         { "include": "#tphp-type-expr" }
+      ]
+    },
+    "tphp-closure-declaration": {
+      "name": "meta.function.closure.tphp",
+      "begin": "(?<!::)(?<!->)\\b(?:(static)\\s+)?(fn|function)\\b(?=\\s*(?:&\\s*)?[<\\(])",
+      "beginCaptures": {
+        "1": { "name": "storage.modifier.php" },
+        "2": { "name": "storage.type.function.php" }
+      },
+      "end": "(?==>|[{;])",
+      "patterns": [
+        {
+          "name": "storage.modifier.reference.php",
+          "match": "&(?=\\s*[<\\(])"
+        },
+        { "include": "#tphp-template-params" },
+        {
+          "name": "meta.closure.use.tphp",
+          "begin": "\\b(use)\\b\\s*(\\()",
+          "beginCaptures": {
+            "1": { "name": "keyword.other.use.php" },
+            "2": { "name": "punctuation.definition.parameters.begin.php" }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.parameters.end.php" }
+          },
+          "patterns": [
+            {
+              "name": "storage.modifier.reference.php",
+              "match": "&(?=\\s*\\$)"
+            },
+            {
+              "name": "variable.other.php",
+              "match": "\\$[a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*"
+            },
+            {
+              "name": "punctuation.separator.delimiter.php",
+              "match": ","
+            }
+          ]
+        },
+        { "include": "#tphp-function-param-list" },
+        {
+          "name": "meta.function.return-type.tphp",
+          "begin": ":",
+          "beginCaptures": {
+            "0": { "name": "punctuation.separator.return-type.php" }
+          },
+          "end": "(?==>|[{;])",
+          "patterns": [
+            { "include": "#tphp-type-expr" }
+          ]
+        }
       ]
     },
     "tphp-closure-generics": {
