@@ -11,7 +11,7 @@ Syntax highlighting, structural linting, and LSP autocompletion (including gener
 
 ## Requirements
 
-- PHP 8.2+
+- PHP 8.3+
 - `typephp/lang` installed in your project (`composer require typephp/lang`) or globally via `tphp`
 
 ## Settings

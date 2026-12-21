@@ -2,7 +2,7 @@
   "name": "typephp-lang",
   "displayName": "TypePHP (.tphp)",
   "description": "Syntax highlighting, structural linting, and LSP autocompletion (including generics) for TypePHP (.tphp) files.",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "publisher": "ReymartCalicdan",
   "icon": "icons/tphp.png",
   "license": "MIT",
@@ -88,12 +88,12 @@
         "typephp.lsp.phpPath": {
           "type": "string",
           "default": "php",
-          "description": "Path to the PHP 8.2+ executable used to run `tphp lsp`."
+          "description": "Path to the PHP 8.3+ executable used to run `tphp lsp`."
         },
         "typephp.lsp.tphpPath": {
           "type": "string",
           "default": "",
-          "description": "Optional explicit path to the `tphp` CLI script. When empty, searches `<workspace>/bin/tphp`, `<workspace>/vendor/bin/tphp`, `~/.local/bin/tphp`, and PATH."
+          "description": "Optional explicit path to the `tphp` CLI script. When empty, searches `<workspace>/bin/tphp`, `<workspace>/vendor/autoload.php` (via `php -r`), `<workspace>/vendor/bin/tphp`, `~/.local/bin/tphp`, and PATH."
         },
         "typephp.lsp.backendPath": {
           "type": "string",

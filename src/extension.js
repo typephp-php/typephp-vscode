@@ -12,6 +12,9 @@ let client;
 /** @type {vscode.OutputChannel | undefined} */
 let outputChannel;
 
+const LSP_BOOTSTRAP_CODE =
+  'require $argv[1]; exit(\\TypePHP\\Lang\\Internal\\Cli\\CommandRunner::run(array_slice($argv, 2)));';
+
 /**
  * Resolves how to invoke `tphp lsp` for the active workspace.
  *
@@ -33,34 +36,74 @@ function resolveServerCommand(workspaceRoot) {
     extraArgs.push('--no-auto-install');
   }
 
-  /** @type {string[]} */
-  const candidates = [];
-  if (explicitTphp !== '') {
-    candidates.push(explicitTphp);
-  }
-  if (workspaceRoot) {
-    candidates.push(path.join(workspaceRoot, 'bin', 'tphp'));
-    candidates.push(path.join(workspaceRoot, 'vendor', 'bin', 'tphp'));
-  }
-  candidates.push(path.join(os.homedir(), '.local', 'bin', 'tphp'));
-
-  for (const candidate of candidates) {
-    if (candidate && fs.existsSync(candidate)) {
-      const lower = candidate.toLowerCase();
-      if (lower.endsWith('.bat') || lower.endsWith('.cmd')) {
-        return {
-          command: candidate,
-          args: ['lsp', ...extraArgs],
-          cwd: workspaceRoot,
-        };
-      }
-
+  // 1. Explicit user override
+  if (explicitTphp !== '' && fs.existsSync(explicitTphp)) {
+    const lower = explicitTphp.toLowerCase();
+    if (lower.endsWith('.bat') || lower.endsWith('.cmd')) {
       return {
-        command: phpPath,
-        args: [candidate, 'lsp', ...extraArgs],
+        command: explicitTphp,
+        args: ['lsp', ...extraArgs],
         cwd: workspaceRoot,
       };
     }
+
+    return {
+      command: phpPath,
+      args: [explicitTphp, 'lsp', ...extraArgs],
+      cwd: workspaceRoot,
+    };
+  }
+
+  if (workspaceRoot) {
+    // 2. Project-local bin/tphp (e.g. developing typephp/lang itself or custom wrapper)
+    const localBin = path.join(workspaceRoot, 'bin', 'tphp');
+    if (fs.existsSync(localBin)) {
+      return {
+        command: phpPath,
+        args: [localBin, 'lsp', ...extraArgs],
+        cwd: workspaceRoot,
+      };
+    }
+
+    // 3. Composer-installed typephp/lang launched via `php -r` so Windows does not lock vendor/bin/tphp
+    const vendorAutoload = path.join(workspaceRoot, 'vendor', 'autoload.php');
+    const vendorRunner = path.join(
+      workspaceRoot,
+      'vendor',
+      'typephp',
+      'lang',
+      'src',
+      'Internal',
+      'Cli',
+      'CommandRunner.php'
+    );
+    if (fs.existsSync(vendorAutoload) && fs.existsSync(vendorRunner)) {
+      return {
+        command: phpPath,
+        args: ['-r', LSP_BOOTSTRAP_CODE, '--', vendorAutoload, 'lsp', ...extraArgs],
+        cwd: workspaceRoot,
+      };
+    }
+
+    // 4. Fallback to vendor/bin/tphp if vendor layout differs
+    const vendorBin = path.join(workspaceRoot, 'vendor', 'bin', 'tphp');
+    if (fs.existsSync(vendorBin)) {
+      return {
+        command: phpPath,
+        args: [vendorBin, 'lsp', ...extraArgs],
+        cwd: workspaceRoot,
+      };
+    }
+  }
+
+  // 5. Global shim fallback
+  const homeShim = path.join(os.homedir(), '.local', 'bin', 'tphp');
+  if (fs.existsSync(homeShim)) {
+    return {
+      command: phpPath,
+      args: [homeShim, 'lsp', ...extraArgs],
+      cwd: workspaceRoot,
+    };
   }
 
   return {
