@@ -392,8 +392,8 @@
         { "include": "#tphp-builtin-generic-types" },
         { "include": "#tphp-builtin-refinements" },
         { "include": "#tphp-closure-call-generics" },
-        { "include": "#tphp-member-call-generics" },
         { "include": "#tphp-nullsafe-call-generics" },
+        { "include": "#tphp-member-call-generics" },
         { "include": "#tphp-direct-call-generics" },
         { "include": "#tphp-attached-generics" }
       ]
@@ -850,10 +850,11 @@
     },
     "tphp-member-call-generics": {
       "name": "meta.type.arguments.call.tphp",
-      "begin": "(?<=->|::)([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(<)(?!=|<|>)(?=[^;{}]*>\\s*\\()",
+      "begin": "((?<!\\?)->|::)\\s*([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(<)(?!=|<|>)(?=[^;{}]*>\\s*\\()",
       "beginCaptures": {
-        "1": { "name": "entity.name.function.php" },
-        "2": { "name": "punctuation.definition.typeparameters.begin.tphp" }
+        "1": { "name": "keyword.operator.class.php" },
+        "2": { "name": "entity.name.function.php" },
+        "3": { "name": "punctuation.definition.typeparameters.begin.tphp" }
       },
       "end": ">",
       "endCaptures": {
@@ -865,10 +866,11 @@
     },
     "tphp-nullsafe-call-generics": {
       "name": "meta.type.arguments.call.tphp",
-      "begin": "(?<=\\?->)([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(<)(?!=|<|>)(?=[^;{}]*>\\s*\\()",
+      "begin": "(\\?->)\\s*([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(<)(?!=|<|>)(?=[^;{}]*>\\s*\\()",
       "beginCaptures": {
-        "1": { "name": "entity.name.function.php" },
-        "2": { "name": "punctuation.definition.typeparameters.begin.tphp" }
+        "1": { "name": "keyword.operator.class.php" },
+        "2": { "name": "entity.name.function.php" },
+        "3": { "name": "punctuation.definition.typeparameters.begin.tphp" }
       },
       "end": ">",
       "endCaptures": {
@@ -880,7 +882,7 @@
     },
     "tphp-direct-call-generics": {
       "name": "meta.type.arguments.call.tphp",
-      "begin": "(?<!new\\s)(?<![a-zA-Z0-9_\\\\$-])([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(<)(?=[^;{}]*>\\s*\\()",
+      "begin": "(?<!new\\s)(?<![a-zA-Z0-9_\\\\$-])([\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff]*)(<)(?!=|<|>)(?=[^;{}]*>\\s*\\()",
       "beginCaptures": {
         "1": { "name": "entity.name.function.php" },
         "2": { "name": "punctuation.definition.typeparameters.begin.tphp" }
