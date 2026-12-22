@@ -502,7 +502,7 @@
     },
     "tphp-shorthand-generic-arrow": {
       "name": "meta.function.arrow.generic.tphp",
-      "begin": "(?:^|(?<=[=(,:\\[\\s]))(<)(?=\\s*[a-zA-Z_\\x80-\\xff][^;{}]*>\\s*\\([^;{}]*\\)\\s*(?::[^;{}]+)?=>)",
+      "begin": "(?:^|(?<=[=(,:?\\[\\s]))(<)(?=\\s*[a-zA-Z_\\x80-\\xff][^;{}]*>\\s*\\([^;{}]*\\)\\s*(?::[^;{}]+)?=>)",
       "beginCaptures": {
         "1": { "name": "punctuation.definition.typeparameters.begin.tphp" }
       },
@@ -596,6 +596,13 @@
           },
           "end": "(?=[,){])",
           "patterns": [
+            {
+              "begin": "\\(",
+              "end": "\\)",
+              "patterns": [
+                { "include": "#tphp-php-body" }
+              ]
+            },
             { "include": "#tphp-php-body" }
           ]
         },
@@ -710,7 +717,7 @@
     },
     "tphp-arrow-callable-type": {
       "name": "meta.type.callable.arrow.tphp",
-      "begin": "(\\()(?=[^;{}()]*\\)\\s*=>)",
+      "begin": "(\\()(?=(?:[^;{}()$]|\\$this\\b|\\((?:[^;{}()$]|\\$this\\b|\\((?:[^;{}()$]|\\$this\\b)*\\))*\\))*\\)\\s*=>)",
       "beginCaptures": {
         "1": { "name": "punctuation.section.parens.begin.tphp" }
       },
@@ -723,6 +730,44 @@
         {
           "name": "punctuation.separator.delimiter.tphp",
           "match": ","
+        },
+        { "include": "#tphp-type-expr" }
+      ]
+    },
+    "tphp-type-parens": {
+      "name": "meta.type.parens.tphp",
+      "begin": "\\(",
+      "beginCaptures": {
+        "0": { "name": "punctuation.section.parens.begin.tphp" }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.parens.end.tphp" }
+      },
+      "patterns": [
+        {
+          "name": "punctuation.separator.delimiter.tphp",
+          "match": ","
+        },
+        {
+          "name": "keyword.operator.variadic.php",
+          "match": "\\.{3}"
+        },
+        {
+          "name": "storage.modifier.reference.php",
+          "match": "&(?=\\s*(?:\\.{3})?\\$)"
+        },
+        {
+          "name": "variable.language.this.tphp",
+          "match": "\\$this\\b"
+        },
+        {
+          "name": "variable.other.php",
+          "match": "\\$(?!this\\b)[a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*"
+        },
+        {
+          "name": "keyword.operator.assignment.tphp",
+          "match": "="
         },
         { "include": "#tphp-type-expr" }
       ]
@@ -805,7 +850,7 @@
     },
     "tphp-member-call-generics": {
       "name": "meta.type.arguments.call.tphp",
-      "begin": "(?<=->|::)([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(<)(?!=|<|>)",
+      "begin": "(?<=->|::)([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(<)(?!=|<|>)(?=[^;{}]*>\\s*\\()",
       "beginCaptures": {
         "1": { "name": "entity.name.function.php" },
         "2": { "name": "punctuation.definition.typeparameters.begin.tphp" }
@@ -820,7 +865,7 @@
     },
     "tphp-nullsafe-call-generics": {
       "name": "meta.type.arguments.call.tphp",
-      "begin": "(?<=\\?->)([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(<)(?!=|<|>)",
+      "begin": "(?<=\\?->)([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(<)(?!=|<|>)(?=[^;{}]*>\\s*\\()",
       "beginCaptures": {
         "1": { "name": "entity.name.function.php" },
         "2": { "name": "punctuation.definition.typeparameters.begin.tphp" }
@@ -850,7 +895,7 @@
     },
     "tphp-attached-generics": {
       "name": "meta.type.arguments.tphp",
-      "begin": "(?<![\\$a-zA-Z0-9_])([a-zA-Z_\\\\\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*)(<)(?!=|<|>)",
+      "begin": "(?<![\\$a-zA-Z0-9_])([a-zA-Z_\\\\\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*)(<)(?!=|<|>)(?!\\s*\\$(?!this\\b))(?=[^;{}]*>)",
       "beginCaptures": {
         "1": { "name": "entity.name.type.tphp" },
         "2": { "name": "punctuation.definition.typeparameters.begin.tphp" }
@@ -988,7 +1033,7 @@
       ]
     },
     "tphp-typed-local": {
-      "match": "(?:^|(?<=[;{}]))\\s*(?!(?i:return|echo|print|throw|yield|static|global|case|default|clone|new|include|include_once|require|require_once|exit|die|break|continue|goto|if|else|elseif|while|do|for|foreach|switch|match|try|catch|finally|namespace|use|const|function|fn|class|interface|trait|enum|abstract|final|readonly|public|protected|private|var|declare|unset|isset|empty|eval|endif|endfor|endforeach|endwhile|endswitch|enddeclare|instanceof|extends|implements|and|or|xor|import|type)(?![a-zA-Z0-9_-]))((?:\\?\\s*)?(?:\\([^;{}()=]*(?:[|&]|=>)[^;{}()=]*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)(?:\\s*\\[\\s*\\])*(?:\\s*[|&]\\s*(?:\\?\\s*)?(?:\\([^;{}()=]*(?:[|&]|=>)[^;{}()=]*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)(?:\\s*\\[\\s*\\])*)*)(?=\\s+\\$(?!this\\b)[a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*\\s*(?:=|;|,))",
+      "match": "(?:^|(?<=[;{}]))\\s*(?!(?i:return|echo|print|throw|yield|static|global|case|default|clone|new|include|include_once|require|require_once|exit|die|break|continue|goto|if|else|elseif|while|do|for|foreach|switch|match|try|catch|finally|namespace|use|const|function|fn|class|interface|trait|enum|abstract|final|readonly|public|protected|private|var|declare|unset|isset|empty|eval|endif|endfor|endforeach|endwhile|endswitch|enddeclare|instanceof|extends|implements|and|or|xor|import|type)(?![a-zA-Z0-9_-]))((?:\\?\\s*)?(?:\\((?:[^;{}()=]|=>|\\((?:[^;{}()=]|=>|\\([^;{}()=]*\\))*\\))*\\)\\s*=>\\s*(?:\\?\\s*)?(?:\\((?:[^;{}()=]|=>|\\((?:[^;{}()=]|=>|\\([^;{}()=]*\\))*\\))*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)|\\((?:[^;{}()=]|=>|\\((?:[^;{}()=]|=>|\\([^;{}()=]*\\))*\\))*?(?:[|&]|=>|\\bis\\b)(?:[^;{}()=]|=>|\\((?:[^;{}()=]|=>|\\([^;{}()=]*\\))*\\))*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)(?:\\s*\\[\\s*\\])*(?:\\s*[|&]\\s*(?:\\?\\s*)?(?:\\((?:[^;{}()=]|=>|\\((?:[^;{}()=]|=>|\\([^;{}()=]*\\))*\\))*\\)\\s*=>\\s*(?:\\?\\s*)?(?:\\((?:[^;{}()=]|=>|\\((?:[^;{}()=]|=>|\\([^;{}()=]*\\))*\\))*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)|\\((?:[^;{}()=]|=>|\\((?:[^;{}()=]|=>|\\([^;{}()=]*\\))*\\))*?(?:[|&]|=>|\\bis\\b)(?:[^;{}()=]|=>|\\((?:[^;{}()=]|=>|\\([^;{}()=]*\\))*\\))*\\)|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*(?:<[^;{}]+>|\\{[^;{}]+\\})?)(?:\\s*\\[\\s*\\])*)*)(?=\\s+\\$(?!this\\b)[a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*\\s*(?:=|;|,))",
       "captures": {
         "1": {
           "patterns": [
@@ -1001,6 +1046,7 @@
       "patterns": [
         { "include": "#tphp-shape" },
         { "include": "#tphp-arrow-callable-type" },
+        { "include": "#tphp-type-parens" },
         { "include": "#tphp-builtin-refinements" },
         { "include": "#tphp-type-arguments" },
         {

@@ -2,7 +2,7 @@
   "name": "typephp-lang",
   "displayName": "TypePHP (.tphp)",
   "description": "Syntax highlighting, structural linting, and LSP autocompletion (including generics) for TypePHP (.tphp) files.",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "publisher": "ReymartCalicdan",
   "icon": "icons/tphp.png",
   "license": "MIT",
