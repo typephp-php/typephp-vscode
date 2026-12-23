@@ -1,6 +1,6 @@
 # TypePHP (.tphp) for VS Code
 
-Syntax highlighting, structural linting, and LSP autocompletion (including generics) for [TypePHP (`.tphp`)](https://github.com/typephp/lang) files.
+Syntax highlighting, structural linting, and LSP autocompletion (including generics) for [TypePHP (`.tphp`)](https://github.com/rcalicdan/lang) files.
 
 ## Features
 

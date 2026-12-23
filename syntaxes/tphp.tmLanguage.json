@@ -106,7 +106,7 @@
         },
         {
           "name": "string.unquoted.heredoc.php",
-          "begin": "<<<\\s*([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)\\s*$",
+          "begin": "<<<\\s*\"?([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)\"?\\s*$",
           "end": "^\\s*\\1\\b",
           "patterns": [
             { "include": "#tphp-string-interpolation" }
@@ -124,6 +124,15 @@
           "name": "string.quoted.double.php",
           "begin": "\"",
           "end": "\"",
+          "patterns": [
+            { "name": "constant.character.escape.php", "match": "\\\\." },
+            { "include": "#tphp-string-interpolation" }
+          ]
+        },
+        {
+          "name": "string.interpolated.php",
+          "begin": "`",
+          "end": "`",
           "patterns": [
             { "name": "constant.character.escape.php", "match": "\\\\." },
             { "include": "#tphp-string-interpolation" }

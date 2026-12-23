@@ -12,8 +12,126 @@ let client;
 /** @type {vscode.OutputChannel | undefined} */
 let outputChannel;
 
+/** @type {vscode.FileSystemWatcher[]} */
+let fileWatchers = [];
+
 const LSP_BOOTSTRAP_CODE =
   'require $argv[1]; exit(\\TypePHP\\Lang\\Internal\\Cli\\CommandRunner::run(array_slice($argv, 2)));';
+
+/**
+ * Checks whether an executable name is available on PATH.
+ *
+ * @param {string} binName
+ * @returns {boolean}
+ */
+function isOnPath(binName) {
+  const pathEnv = process.env.PATH || '';
+  const exts =
+    process.platform === 'win32'
+      ? (process.env.PATHEXT || '.EXE;.CMD;.BAT').split(';').filter(Boolean)
+      : [''];
+
+  for (const dir of pathEnv.split(path.delimiter)) {
+    if (!dir) {
+      continue;
+    }
+    for (const ext of exts) {
+      const candidate = path.join(dir, binName.endsWith(ext) ? binName : binName + ext);
+      if (fs.existsSync(candidate)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Resolves the PHP binary path, falling back to common GUI-missed locations on macOS/Linux.
+ *
+ * @param {string} configuredPhp
+ * @returns {string}
+ */
+function resolvePhpPath(configuredPhp) {
+  const phpPath = (configuredPhp || 'php').trim() || 'php';
+  if (phpPath !== 'php' || isOnPath('php')) {
+    return phpPath;
+  }
+
+  const candidates =
+    process.platform === 'darwin'
+      ? [
+          '/opt/homebrew/bin/php',
+          '/usr/local/bin/php',
+          path.join(os.homedir(), 'Library', 'Application Support', 'Herd', 'bin', 'php'),
+        ]
+      : process.platform === 'linux'
+        ? ['/usr/bin/php', '/usr/local/bin/php']
+        : [];
+
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+
+  return phpPath;
+}
+
+/**
+ * Resolves the best workspace root for multi-root and single-root workspaces.
+ *
+ * @returns {string | undefined}
+ */
+function resolveWorkspaceRoot() {
+  const folders = vscode.workspace.workspaceFolders;
+  if (!folders || folders.length === 0) {
+    return undefined;
+  }
+
+  const activeEditor = vscode.window.activeTextEditor;
+  if (activeEditor && activeEditor.document.languageId === 'tphp') {
+    const activeFolder = vscode.workspace.getWorkspaceFolder(activeEditor.document.uri);
+    if (activeFolder) {
+      return activeFolder.uri.fsPath;
+    }
+  }
+
+  for (const folder of folders) {
+    const root = folder.uri.fsPath;
+    if (
+      fs.existsSync(path.join(root, 'bin', 'tphp')) ||
+      fs.existsSync(path.join(root, 'vendor', 'typephp', 'lang')) ||
+      fs.existsSync(path.join(root, 'typephp.php'))
+    ) {
+      return root;
+    }
+  }
+
+  return folders[0].uri.fsPath;
+}
+
+/**
+ * Resolves global `tphp` shim candidates matching `ShimInstaller`.
+ *
+ * @returns {string[]}
+ */
+function globalShimCandidates() {
+  const home = os.homedir();
+  const candidates = [];
+
+  if (process.platform === 'win32' && process.env.APPDATA) {
+    candidates.push(path.join(process.env.APPDATA, 'Composer', 'vendor', 'bin', 'tphp'));
+  }
+
+  candidates.push(
+    path.join(home, '.local', 'bin', 'tphp'),
+    path.join(home, '.config', 'composer', 'vendor', 'bin', 'tphp'),
+    path.join(home, '.composer', 'vendor', 'bin', 'tphp')
+  );
+
+  return candidates;
+}
 
 /**
  * Resolves how to invoke `tphp lsp` for the active workspace.
@@ -23,7 +141,7 @@ const LSP_BOOTSTRAP_CODE =
  */
 function resolveServerCommand(workspaceRoot) {
   const cfg = vscode.workspace.getConfiguration('typephp.lsp');
-  const phpPath = (cfg.get('phpPath', 'php') || 'php').trim();
+  const phpPath = resolvePhpPath(cfg.get('phpPath', 'php'));
   const explicitTphp = (cfg.get('tphpPath', '') || '').trim();
   const explicitBackend = (cfg.get('backendPath', '') || '').trim();
   const autoDownload = cfg.get('autoDownloadBackend', true);
@@ -96,14 +214,15 @@ function resolveServerCommand(workspaceRoot) {
     }
   }
 
-  // 5. Global shim fallback
-  const homeShim = path.join(os.homedir(), '.local', 'bin', 'tphp');
-  if (fs.existsSync(homeShim)) {
-    return {
-      command: phpPath,
-      args: [homeShim, 'lsp', ...extraArgs],
-      cwd: workspaceRoot,
-    };
+  // 5. Global shim fallbacks
+  for (const shim of globalShimCandidates()) {
+    if (fs.existsSync(shim)) {
+      return {
+        command: phpPath,
+        args: [shim, 'lsp', ...extraArgs],
+        cwd: workspaceRoot,
+      };
+    }
   }
 
   return {
@@ -173,14 +292,20 @@ function hydrateCodeLens(lens) {
   return lens;
 }
 
+function disposeFileWatchers() {
+  for (const watcher of fileWatchers) {
+    watcher.dispose();
+  }
+  fileWatchers = [];
+}
+
 async function startClient() {
   const cfg = vscode.workspace.getConfiguration('typephp.lsp');
   if (!cfg.get('enabled', true)) {
     return;
   }
 
-  const workspaceFolder = vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0];
-  const workspaceRoot = workspaceFolder ? workspaceFolder.uri.fsPath : undefined;
+  const workspaceRoot = resolveWorkspaceRoot();
   const resolved = resolveServerCommand(workspaceRoot);
 
   if (!outputChannel) {
@@ -191,6 +316,13 @@ async function startClient() {
     `[typephp] Starting LSP: ${resolved.command} ${resolved.args.join(' ')}` +
       (resolved.cwd ? ` (cwd: ${resolved.cwd})` : '')
   );
+
+  disposeFileWatchers();
+  fileWatchers = [
+    vscode.workspace.createFileSystemWatcher('**/*.tphp'),
+    vscode.workspace.createFileSystemWatcher('**/*.php'),
+    vscode.workspace.createFileSystemWatcher('**/composer.{json,lock}'),
+  ];
 
   const serverOptions = {
     command: resolved.command,
@@ -203,6 +335,9 @@ async function startClient() {
       { scheme: 'file', language: 'tphp' },
       { scheme: 'untitled', language: 'tphp' },
     ],
+    synchronize: {
+      fileEvents: fileWatchers,
+    },
     outputChannel,
     traceOutputChannel: outputChannel,
     middleware: {
@@ -216,11 +351,11 @@ async function startClient() {
           .map(hydrateCodeLens);
       },
       async resolveCodeLens(codeLens, token, next) {
-        const resolved = await next(codeLens, token);
-        if (!resolved || !resolved.command || !resolved.command.command) {
+        const resolvedLens = await next(codeLens, token);
+        if (!resolvedLens || !resolvedLens.command || !resolvedLens.command.command) {
           return undefined;
         }
-        return hydrateCodeLens(resolved);
+        return hydrateCodeLens(resolvedLens);
       },
     },
   };
@@ -235,6 +370,7 @@ async function startClient() {
   try {
     await client.start();
   } catch (err) {
+    disposeFileWatchers();
     outputChannel.appendLine(
       `[typephp] Failed to start language server: ${err && err.message ? err.message : String(err)}`
     );
@@ -245,6 +381,8 @@ async function startClient() {
 }
 
 async function stopClient() {
+  disposeFileWatchers();
+
   if (!client) {
     return;
   }
