@@ -76,7 +76,7 @@
         { "include": "source.php" }
       ]
     },
-    "tphp-comments-and-strings": {
+    "tphp-comments": {
       "patterns": [
         {
           "name": "comment.block.documentation.phpdoc.php",
@@ -98,7 +98,12 @@
         {
           "name": "comment.line.number-sign.php",
           "match": "#(?!\\[).*$"
-        },
+        }
+      ]
+    },
+    "tphp-comments-and-strings": {
+      "patterns": [
+        { "include": "#tphp-comments" },
         {
           "name": "string.unquoted.nowdoc.php",
           "begin": "<<<\\s*'([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)'\\s*$",
@@ -138,6 +143,38 @@
             { "include": "#tphp-string-interpolation" }
           ]
         }
+      ]
+    },
+    "tphp-balanced-parens": {
+      "begin": "\\(",
+      "beginCaptures": {
+        "0": { "name": "punctuation.section.parens.begin.php" }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.parens.end.php" }
+      },
+      "patterns": [
+        { "include": "#tphp-comments-and-strings" },
+        { "include": "#tphp-balanced-parens" },
+        { "include": "#tphp-balanced-brackets" },
+        { "include": "#tphp-php-body" }
+      ]
+    },
+    "tphp-balanced-brackets": {
+      "begin": "\\[",
+      "beginCaptures": {
+        "0": { "name": "punctuation.section.brackets.begin.php" }
+      },
+      "end": "\\]",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.brackets.end.php" }
+      },
+      "patterns": [
+        { "include": "#tphp-comments-and-strings" },
+        { "include": "#tphp-balanced-parens" },
+        { "include": "#tphp-balanced-brackets" },
+        { "include": "#tphp-php-body" }
       ]
     },
     "tphp-phpdoc-tags": {
@@ -352,7 +389,7 @@
     },
     "tphp-property-declaration": {
       "name": "meta.property.tphp",
-      "begin": "\\b((?:(?:public|protected|private|var|readonly|final|abstract)(?:\\(\\s*set\\s*\\))?\\s+)+(?:static\\s+)?)(?!function\\b|fn\\b|const\\b|class\\b|interface\\b|trait\\b|enum\\b)",
+      "begin": "\\b((?>(?:(?:public|protected|private|var|readonly|final|abstract)(?:\\(\\s*set\\s*\\))?\\s+|static\\s+(?=(?:public|protected|private|var|readonly|final|abstract|static)\\b))+)(?>(?:static\\s+)?))(?!(?:function|fn|const|class|interface|trait|enum)(?![a-zA-Z0-9_-]))",
       "beginCaptures": {
         "1": {
           "patterns": [
@@ -576,6 +613,7 @@
             { "include": "source.php" }
           ]
         },
+        { "include": "#tphp-comments" },
         { "include": "#tphp-out-param" },
         { "include": "#tphp-arrow-callable-type" },
         {
@@ -605,13 +643,9 @@
           },
           "end": "(?=[,){])",
           "patterns": [
-            {
-              "begin": "\\(",
-              "end": "\\)",
-              "patterns": [
-                { "include": "#tphp-php-body" }
-              ]
-            },
+            { "include": "#tphp-comments-and-strings" },
+            { "include": "#tphp-balanced-parens" },
+            { "include": "#tphp-balanced-brackets" },
             { "include": "#tphp-php-body" }
           ]
         },
@@ -635,24 +669,112 @@
       ]
     },
     "tphp-classlike-declaration": {
-      "name": "meta.class.tphp",
-      "begin": "(?<!::)\\b(class|interface|trait|enum)\\s+(?!extends\\b|implements\\b|\\{)([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(?=\\s*(?:<|extends\\b|implements\\b|:|\\{|$))",
-      "beginCaptures": {
-        "1": { "name": "storage.type.php" },
-        "2": { "name": "entity.name.type.class.php" }
-      },
-      "end": "(?=\\{)",
       "patterns": [
-        { "include": "#tphp-template-params" },
         {
-          "name": "storage.modifier.php",
-          "match": "\\b(extends|implements)\\b"
+          "name": "meta.class.tphp",
+          "begin": "(?<!::)(?<!->)(?<!\\?->)\\b((?:(?:abstract|final|readonly)\\s+)*)(class)\\s+(?!extends\\b|implements\\b|\\{)([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(?=\\s*(?:<|\\(|/\\*|//|extends\\b|implements\\b|:|\\{|$))",
+          "beginCaptures": {
+            "1": {
+              "patterns": [
+                {
+                  "name": "storage.modifier.php",
+                  "match": "\\b(abstract|final|readonly)\\b"
+                }
+              ]
+            },
+            "2": { "name": "storage.type.php" },
+            "3": { "name": "entity.name.type.class.php" }
+          },
+          "end": "(?=[{;])",
+          "patterns": [
+            { "include": "#tphp-comments" },
+            { "include": "#tphp-template-params" },
+            { "include": "#tphp-classlike-extends" },
+            {
+              "name": "storage.modifier.php",
+              "match": "\\bimplements\\b"
+            },
+            { "include": "#tphp-function-param-list" },
+            {
+              "name": "keyword.operator.type.tphp",
+              "match": ":"
+            },
+            { "include": "#tphp-type-expr" }
+          ]
         },
         {
-          "name": "keyword.operator.type.tphp",
-          "match": ":"
-        },
+          "name": "meta.class.tphp",
+          "begin": "(?<!::)(?<!->)(?<!\\?->)\\b((?:(?:abstract|final|readonly)\\s+)*)(interface|trait|enum)\\s+(?!extends\\b|implements\\b|\\{)([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)(?=\\s*(?:<|/\\*|//|extends\\b|implements\\b|:|\\{|$))",
+          "beginCaptures": {
+            "1": {
+              "patterns": [
+                {
+                  "name": "storage.modifier.php",
+                  "match": "\\b(abstract|final|readonly)\\b"
+                }
+              ]
+            },
+            "2": { "name": "storage.type.php" },
+            "3": { "name": "entity.name.type.class.php" }
+          },
+          "end": "(?=[{;])",
+          "patterns": [
+            { "include": "#tphp-comments" },
+            { "include": "#tphp-template-params" },
+            {
+              "name": "storage.modifier.php",
+              "match": "\\b(extends|implements)\\b"
+            },
+            {
+              "name": "keyword.operator.type.tphp",
+              "match": ":"
+            },
+            { "include": "#tphp-type-expr" }
+          ]
+        }
+      ]
+    },
+    "tphp-classlike-extends": {
+      "name": "meta.class.extends.tphp",
+      "begin": "\\b(extends)\\b(?:\\s+([\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff]*))?",
+      "beginCaptures": {
+        "1": { "name": "storage.modifier.php" },
+        "2": { "name": "entity.name.type.tphp" }
+      },
+      "end": "(?=\\bimplements\\b|[,;{])",
+      "patterns": [
+        { "include": "#tphp-comments" },
+        { "include": "#tphp-type-arguments" },
+        { "include": "#tphp-parent-ctor-args" },
         { "include": "#tphp-type-expr" }
+      ]
+    },
+    "tphp-parent-ctor-args": {
+      "name": "meta.class.parent-arguments.tphp",
+      "begin": "\\(",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.arguments.begin.php" }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.arguments.end.php" }
+      },
+      "patterns": [
+        { "include": "#tphp-comments-and-strings" },
+        {
+          "match": "(?:^|(?<=[,(])|(?<=\\*/))\\s*([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)\\s*(:)(?!:)",
+          "captures": {
+            "1": { "name": "variable.other.property.php" },
+            "2": { "name": "punctuation.separator.key-value.tphp" }
+          }
+        },
+        {
+          "name": "punctuation.separator.delimiter.php",
+          "match": ","
+        },
+        { "include": "#tphp-balanced-parens" },
+        { "include": "#tphp-balanced-brackets" },
+        { "include": "#tphp-php-body" }
       ]
     },
     "tphp-closure-declaration": {
@@ -891,7 +1013,7 @@
     },
     "tphp-direct-call-generics": {
       "name": "meta.type.arguments.call.tphp",
-      "begin": "(?<!new\\s)(?<![a-zA-Z0-9_\\\\$-])([\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff]*)(<)(?!=|<|>)(?=[^;{}]*>\\s*\\()",
+      "begin": "(?<!new\\s)(?<!class\\s)(?<!extends\\s)(?<!implements\\s)(?<![a-zA-Z0-9_\\\\$-])([\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff]*)(<)(?!=|<|>)(?=[^;{}]*>\\s*\\()",
       "beginCaptures": {
         "1": { "name": "entity.name.function.php" },
         "2": { "name": "punctuation.definition.typeparameters.begin.tphp" }

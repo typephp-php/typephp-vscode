@@ -154,7 +154,6 @@ function resolveServerCommand(workspaceRoot) {
     extraArgs.push('--no-auto-install');
   }
 
-  // 1. Explicit user override
   if (explicitTphp !== '' && fs.existsSync(explicitTphp)) {
     const lower = explicitTphp.toLowerCase();
     if (lower.endsWith('.bat') || lower.endsWith('.cmd')) {
@@ -173,7 +172,6 @@ function resolveServerCommand(workspaceRoot) {
   }
 
   if (workspaceRoot) {
-    // 2. Project-local bin/tphp (e.g. developing typephp/lang itself or custom wrapper)
     const localBin = path.join(workspaceRoot, 'bin', 'tphp');
     if (fs.existsSync(localBin)) {
       return {
@@ -183,7 +181,6 @@ function resolveServerCommand(workspaceRoot) {
       };
     }
 
-    // 3. Composer-installed typephp/lang launched via `php -r` so Windows does not lock vendor/bin/tphp
     const vendorAutoload = path.join(workspaceRoot, 'vendor', 'autoload.php');
     const vendorRunner = path.join(
       workspaceRoot,
@@ -203,7 +200,6 @@ function resolveServerCommand(workspaceRoot) {
       };
     }
 
-    // 4. Fallback to vendor/bin/tphp if vendor layout differs
     const vendorBin = path.join(workspaceRoot, 'vendor', 'bin', 'tphp');
     if (fs.existsSync(vendorBin)) {
       return {
@@ -214,7 +210,6 @@ function resolveServerCommand(workspaceRoot) {
     }
   }
 
-  // 5. Global shim fallbacks
   for (const shim of globalShimCandidates()) {
     if (fs.existsSync(shim)) {
       return {
