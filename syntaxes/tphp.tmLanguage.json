@@ -490,6 +490,7 @@
       "patterns": [
         { "include": "#tphp-pipe-operator" },
         { "include": "#tphp-import-type" },
+        { "include": "#tphp-attribute" },
         { "include": "#tphp-type-alias" },
         { "include": "#tphp-mutates" },
         { "include": "#tphp-property-hooks" },
