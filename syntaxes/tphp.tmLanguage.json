@@ -387,6 +387,13 @@
         "2": { "name": "variable.other.property.php" }
       }
     },
+    "tphp-init-block": {
+      "name": "meta.class.init.tphp",
+      "match": "(?:^|(?<=[;{}]))\\s*\\b(init)\\b(?=\\s*\\{)",
+      "captures": {
+        "1": { "name": "storage.type.init.tphp" }
+      }
+    },
     "tphp-property-declaration": {
       "name": "meta.property.tphp",
       "begin": "\\b((?>(?:(?:public|protected|private|var|readonly|final|abstract)(?:\\(\\s*set\\s*\\))?\\s+|static\\s+(?=(?:public|protected|private|var|readonly|final|abstract|static)\\b))+)(?>(?:static\\s+)?))(?!(?:function|fn|const|class|interface|trait|enum)(?![a-zA-Z0-9_-]))",
@@ -425,6 +432,7 @@
         { "include": "#tphp-type-alias" },
         { "include": "#tphp-mutates" },
         { "include": "#tphp-property-hooks" },
+        { "include": "#tphp-init-block" },
         { "include": "#tphp-out-param" },
         { "include": "#tphp-shorthand-generic-arrow" },
         { "include": "#tphp-function-declaration" },
