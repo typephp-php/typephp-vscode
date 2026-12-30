@@ -69,11 +69,72 @@
     "tphp-php-body": {
       "patterns": [
         { "include": "#tphp-comments-and-strings" },
+        { "include": "#tphp-attribute" },
         { "include": "#tphp-injections" },
         { "include": "#tphp-property-declaration" },
         { "include": "#tphp-property-access" },
         { "include": "#tphp-block" },
         { "include": "source.php" }
+      ]
+    },
+    "tphp-attribute": {
+      "name": "meta.attribute.php",
+      "begin": "#\\[",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.attribute.begin.php" }
+      },
+      "end": "\\]",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.attribute.end.php" }
+      },
+      "patterns": [
+        { "include": "#tphp-comments" },
+        {
+          "name": "meta.attribute.arguments.php",
+          "begin": "\\(",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.arguments.begin.php" }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.arguments.end.php" }
+          },
+          "patterns": [
+            { "include": "#tphp-comments-and-strings" },
+            {
+              "match": "(?<![\\$>:a-zA-Z0-9_])([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)\\s*(:)(?!:)",
+              "captures": {
+                "1": { "name": "variable.parameter.php" },
+                "2": { "name": "punctuation.separator.colon.php" }
+              }
+            },
+            { "include": "#tphp-balanced-parens" },
+            { "include": "#tphp-balanced-brackets" },
+            { "include": "#tphp-php-body" }
+          ]
+        },
+        {
+          "name": "punctuation.separator.delimiter.php",
+          "match": ","
+        },
+        {
+          "match": "((?:\\\\|[a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*\\\\)+)?([a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*)",
+          "captures": {
+            "1": {
+              "patterns": [
+                {
+                  "name": "punctuation.separator.inheritance.php",
+                  "match": "\\\\"
+                },
+                {
+                  "name": "support.other.namespace.php",
+                  "match": "[a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\x80-\\xff]*"
+                }
+              ]
+            },
+            "2": { "name": "entity.name.type.class.attribute.tphp" }
+          }
+        }
       ]
     },
     "tphp-comments": {
@@ -616,14 +677,7 @@
         "0": { "name": "punctuation.definition.parameters.end.php" }
       },
       "patterns": [
-        {
-          "name": "meta.attribute.php",
-          "begin": "#\\[",
-          "end": "\\]",
-          "patterns": [
-            { "include": "source.php" }
-          ]
-        },
+        { "include": "#tphp-attribute" },
         { "include": "#tphp-comments" },
         { "include": "#tphp-out-param" },
         { "include": "#tphp-arrow-callable-type" },
