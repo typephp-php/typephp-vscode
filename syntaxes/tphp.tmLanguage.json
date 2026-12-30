@@ -516,11 +516,11 @@
     },
     "tphp-mutates": {
       "name": "meta.typestate.mutates.tphp",
-      "begin": "(?<!function\\s)(?<!->)(?<!::)\\b(mutates)\\b(?=\\s*(?:<|\\())",
+      "begin": "(?<!function\\s)(?<!->)(?<!\\?->)(?<!::)(?<!\\$)\\b(mutates)\\b(?=\\s*(?:<|\\(|[\\\\a-zA-Z_\\x80-\\xff][a-zA-Z0-9_\\\\\\x80-\\xff-]*\\s*(?:[<\\{;|]|=>)))",
       "beginCaptures": {
         "1": { "name": "keyword.control.mutates.tphp" }
       },
-      "end": "(?=[;{])",
+      "end": "(?==>|[;{])",
       "patterns": [
         { "include": "#tphp-type-arguments" },
         { "include": "#tphp-type-expr" }
@@ -584,7 +584,10 @@
         "3": { "name": "storage.modifier.reference.php" },
         "4": { "name": "entity.name.function.php" }
       },
-      "end": "(?=[;{])",
+      "end": "(=>)|(?=[;{])",
+      "endCaptures": {
+        "1": { "name": "storage.type.function.arrow.tphp" }
+      },
       "patterns": [
         { "include": "#tphp-template-params" },
         { "include": "#tphp-mutates" },
@@ -595,7 +598,7 @@
           "beginCaptures": {
             "0": { "name": "punctuation.separator.return-type.php" }
           },
-          "end": "(?=\\bmutates\\b|[;{])",
+          "end": "(?=\\bmutates\\b|=>|[;{])",
           "patterns": [
             { "include": "#tphp-type-expr" }
           ]
@@ -792,7 +795,10 @@
         "1": { "name": "storage.modifier.php" },
         "2": { "name": "storage.type.function.php" }
       },
-      "end": "(?==>|[{;])",
+      "end": "(=>)|(?=[{;])",
+      "endCaptures": {
+        "1": { "name": "storage.type.function.arrow.tphp" }
+      },
       "patterns": [
         {
           "name": "storage.modifier.reference.php",
